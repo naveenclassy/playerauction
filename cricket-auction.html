@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Box Cricket League — Auction</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #f0b429;
+    --gold-light: #ffe8a3;
+    --red: #c0392b;
+    --red-dark: #7b1e14;
+    --green: #1a7f4b;
+    --green-bright: #27ae60;
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --surface2: #1a1a26;
+    --surface3: #22223a;
+    --text: #f0ede8;
+    --text-muted: #8888aa;
+    --border: rgba(240,180,41,0.15);
+    --cyan: #00d4ff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  header {
+    background: linear-gradient(135deg, #0a0010 0%, #1a0020 50%, #0a0010 100%);
+    border-bottom: 2px solid var(--gold);
+    padding: 0 2rem;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .header-inner {
+    max-width: 1400px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 64px;
+  }
+  .logo {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 2rem; letter-spacing: 3px;
+    color: var(--gold);
+    text-shadow: 0 0 30px rgba(240,180,41,0.4);
+  }
+  .logo span { color: #fff; }
+  nav { display: flex; gap: 4px; }
+  nav button {
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--text-muted);
+    padding: 8px 20px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px; font-weight: 500;
+    transition: all 0.2s;
+  }
+  nav button.active, nav button:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+    background: rgba(240,180,41,0.08);
+  }
+  .config-btn {
+    background: rgba(240,180,41,0.1);
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    padding: 8px 16px; border-radius: 6px;
+    cursor: pointer; font-size: 13px;
+  }
+
+  /* MAIN */
+  main { max-width: 1400px; margin: 0 auto; padding: 2rem; }
+
+  /* SETUP BANNER */
+  #setup-banner {
+    background: var(--surface2);
+    border: 1px solid var(--gold);
+    border-radius: 10px;
+    padding: 1.5rem; margin-bottom: 2rem;
+  }
+  #setup-banner h3 { color: var(--gold); margin-bottom: 1rem; font-family: 'Bebas Neue', cursive; font-size: 1.3rem; letter-spacing: 1px; }
+  .setup-row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .setup-row input {
+    flex: 1; min-width: 300px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 10px 14px; border-radius: 6px;
+    font-size: 14px; font-family: 'DM Sans', sans-serif;
+  }
+  .setup-row input:focus { outline: none; border-color: var(--gold); }
+  .btn-gold {
+    background: var(--gold);
+    color: #000; border: none;
+    padding: 10px 24px; border-radius: 6px;
+    font-weight: 600; cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px; transition: opacity 0.2s;
+  }
+  .btn-gold:hover { opacity: 0.85; }
+  .setup-hint { font-size: 12px; color: var(--text-muted); margin-top: 8px; }
+  .setup-hint a { color: var(--cyan); }
+
+  /* STATUS BAR */
+  #status-bar {
+    display: flex; gap: 8px; align-items: center;
+    margin-bottom: 1.5rem; flex-wrap: wrap;
+  }
+  .status-pill {
+    font-size: 12px; padding: 4px 12px; border-radius: 20px;
+    border: 1px solid;
+  }
+  .status-ok { border-color: var(--green-bright); color: var(--green-bright); background: rgba(39,174,96,0.08); }
+  .status-err { border-color: var(--red); color: #e87070; background: rgba(192,57,43,0.08); }
+  .status-loading { border-color: var(--cyan); color: var(--cyan); background: rgba(0,212,255,0.08); }
+  .refresh-btn {
+    background: var(--surface2); border: 1px solid var(--border);
+    color: var(--text-muted); padding: 4px 12px; border-radius: 6px;
+    cursor: pointer; font-size: 12px;
+  }
+  .refresh-btn:hover { border-color: var(--gold); color: var(--gold); }
+
+  /* TABS */
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* FILTERS */
+  .filters {
+    display: flex; gap: 10px; margin-bottom: 1.5rem; flex-wrap: wrap;
+  }
+  .filter-select {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 14px; border-radius: 6px;
+    font-size: 13px; cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .filter-select:focus { outline: none; border-color: var(--gold); }
+  .search-input {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 14px; border-radius: 6px;
+    font-size: 13px; flex: 1; min-width: 180px;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .search-input:focus { outline: none; border-color: var(--gold); }
+  .search-input::placeholder { color: var(--text-muted); }
+  .stats-row {
+    display: flex; gap: 12px; margin-bottom: 1.5rem; flex-wrap: wrap;
+  }
+  .stat-chip {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px; padding: 8px 16px;
+    font-size: 13px;
+  }
+  .stat-chip strong { color: var(--gold); }
+
+  /* PLAYER GRID */
+  .player-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 16px;
+  }
+  .player-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: transform 0.2s, border-color 0.2s;
+    cursor: default;
+  }
+  .player-card:hover { transform: translateY(-3px); border-color: rgba(240,180,41,0.35); }
+  .player-card.sold { border-color: rgba(39,174,96,0.35); }
+  .player-card.unsold { border-color: rgba(192,57,43,0.2); opacity: 0.65; }
+  .player-img-wrap {
+    position: relative; height: 180px;
+    background: var(--surface2);
+    overflow: hidden;
+  }
+  .player-img-wrap img {
+    width: 100%; height: 100%;
+    object-fit: cover; object-position: top;
+  }
+  .player-img-placeholder {
+    width: 100%; height: 100%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Bebas Neue', cursive;
+    font-size: 3rem; color: var(--text-muted);
+    background: var(--surface3);
+  }
+  .status-badge {
+    position: absolute; top: 8px; right: 8px;
+    font-size: 10px; font-weight: 600;
+    padding: 3px 8px; border-radius: 4px;
+    text-transform: uppercase; letter-spacing: 0.5px;
+  }
+  .badge-sold { background: var(--green); color: #fff; }
+  .badge-unsold { background: var(--red-dark); color: #fff; }
+  .badge-available { background: rgba(0,212,255,0.15); color: var(--cyan); border: 1px solid rgba(0,212,255,0.3); }
+  .player-info { padding: 12px; }
+  .player-name {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 1.1rem; letter-spacing: 1px;
+    color: #fff; margin-bottom: 4px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .player-village {
+    font-size: 11px; color: var(--text-muted); margin-bottom: 8px;
+  }
+  .player-tags { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 8px; }
+  .tag {
+    font-size: 10px; padding: 2px 8px; border-radius: 3px;
+    font-weight: 500;
+  }
+  .tag-batsman { background: rgba(0,212,255,0.12); color: var(--cyan); border: 1px solid rgba(0,212,255,0.25); }
+  .tag-bowler { background: rgba(240,180,41,0.12); color: var(--gold); border: 1px solid rgba(240,180,41,0.25); }
+  .tag-allrounder { background: rgba(39,174,96,0.12); color: #4fd48a; border: 1px solid rgba(39,174,96,0.25); }
+  .tag-right { background: rgba(255,255,255,0.06); color: var(--text-muted); border: 1px solid rgba(255,255,255,0.08); }
+  .tag-left { background: rgba(160,100,240,0.12); color: #c084fc; border: 1px solid rgba(160,100,240,0.25); }
+  .player-footer {
+    border-top: 1px solid var(--border);
+    padding: 8px 12px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .price-label { font-size: 10px; color: var(--text-muted); }
+  .price-val { font-size: 13px; font-weight: 600; color: var(--gold); }
+  .team-label {
+    font-size: 11px; color: var(--green-bright);
+    max-width: 90px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    text-align: right;
+  }
+
+  /* TEAMS SECTION */
+  .teams-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 20px;
+  }
+  .team-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .team-header {
+    background: linear-gradient(135deg, var(--surface2), var(--surface3));
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .team-name {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 1.4rem; letter-spacing: 2px; color: var(--gold);
+    margin-bottom: 10px;
+  }
+  .team-stats-row {
+    display: flex; gap: 12px;
+  }
+  .team-stat {
+    flex: 1;
+    background: rgba(0,0,0,0.3);
+    border-radius: 8px; padding: 10px;
+    text-align: center;
+  }
+  .team-stat-val {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 1.5rem; color: #fff;
+  }
+  .team-stat-val.green { color: var(--green-bright); }
+  .team-stat-val.gold { color: var(--gold); }
+  .team-stat-val.red { color: #e87070; }
+  .team-stat-label { font-size: 10px; color: var(--text-muted); margin-top: 2px; }
+  .points-bar-wrap {
+    margin-top: 10px;
+    background: rgba(0,0,0,0.4); border-radius: 4px;
+    height: 6px; overflow: hidden;
+  }
+  .points-bar {
+    height: 100%; border-radius: 4px;
+    background: linear-gradient(90deg, var(--gold), #ff9f00);
+    transition: width 0.6s ease;
+  }
+  .team-players { padding: 12px 20px 16px; }
+  .team-players-title {
+    font-size: 11px; color: var(--text-muted);
+    text-transform: uppercase; letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+  .team-player-list { display: flex; flex-direction: column; gap: 6px; }
+  .team-player-item {
+    display: flex; align-items: center; gap: 8px;
+    padding: 6px 10px;
+    background: var(--surface2);
+    border-radius: 6px; border: 1px solid var(--border);
+    font-size: 12px;
+  }
+  .team-player-avatar {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: var(--surface3);
+    overflow: hidden; flex-shrink: 0;
+  }
+  .team-player-avatar img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  .team-player-avatar-initials {
+    width: 100%; height: 100%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 600; color: var(--text-muted);
+  }
+  .team-player-name { flex: 1; font-weight: 500; }
+  .team-player-price { color: var(--gold); font-size: 11px; }
+  .team-empty { color: var(--text-muted); font-size: 13px; text-align: center; padding: 1rem; }
+
+  /* LOADING */
+  .loading-wrap { text-align: center; padding: 4rem; color: var(--text-muted); }
+  .spinner {
+    width: 40px; height: 40px; border-radius: 50%;
+    border: 3px solid var(--border);
+    border-top-color: var(--gold);
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 1rem;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .empty-state { text-align: center; padding: 4rem; color: var(--text-muted); font-size: 15px; }
+
+  /* MODAL */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.8);
+    z-index: 200; align-items: center; justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--gold);
+    border-radius: 16px;
+    padding: 2rem; max-width: 500px; width: 90%;
+  }
+  .modal h2 { font-family: 'Bebas Neue', cursive; letter-spacing: 2px; font-size: 1.5rem; color: var(--gold); margin-bottom: 1.5rem; }
+  .modal label { font-size: 12px; color: var(--text-muted); display: block; margin-bottom: 4px; margin-top: 12px; }
+  .modal input {
+    width: 100%; background: var(--bg);
+    border: 1px solid var(--border); color: var(--text);
+    padding: 10px 14px; border-radius: 6px;
+    font-size: 14px; font-family: 'DM Sans', sans-serif;
+  }
+  .modal input:focus { outline: none; border-color: var(--gold); }
+  .modal-btns { display: flex; gap: 10px; margin-top: 1.5rem; }
+  .btn-cancel {
+    background: transparent; border: 1px solid var(--border);
+    color: var(--text-muted); padding: 10px 20px; border-radius: 6px;
+    cursor: pointer; font-family: 'DM Sans', sans-serif;
+  }
+
+  @media (max-width: 600px) {
+    main { padding: 1rem; }
+    .header-inner { flex-wrap: wrap; height: auto; padding: 12px 0; gap: 8px; }
+    .player-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+    .teams-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo">BCL<span>-3</span></div>
+    <nav>
+      <button class="active" onclick="switchTab('players', this)">Players</button>
+      <button onclick="switchTab('teams', this)">Teams</button>
+    </nav>
+    <button class="config-btn" onclick="openConfig()">⚙ Configure Sheets</button>
+  </div>
+</header>
+
+<main>
+  <!-- Setup Banner -->
+  <div id="setup-banner">
+    <h3>Connect Your Google Sheet</h3>
+    <div class="setup-row">
+      <input type="text" id="sheet-url-input" placeholder="Paste your Google Sheet URL or published CSV URL..." />
+      <button class="btn-gold" onclick="saveAndLoad()">Connect & Load</button>
+    </div>
+    <p class="setup-hint">
+      Open your Google Sheet → File → Share → Publish to web → Select CSV format.
+      Get two CSV links: one for Players sheet, one for Teams sheet.
+      <br>Players columns: <strong>Name, Photo, Style, Hand, Team, Village, BasePrice, SoldPrice, Status</strong>
+      &nbsp;|&nbsp; Teams columns: <strong>TeamName, TotalPoints, PointsSpent, PlayerCount</strong>
+    </p>
+    <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;">
+      <div style="flex:1;min-width:260px;">
+        <label style="font-size:12px;color:var(--text-muted);display:block;margin-bottom:4px;">Players Sheet CSV URL</label>
+        <input type="text" id="players-url" placeholder="https://docs.google.com/spreadsheets/d/.../pub?gid=0&single=true&output=csv" style="width:100%;background:var(--bg);border:1px solid var(--border);color:var(--text);padding:8px 12px;border-radius:6px;font-size:13px;font-family:'DM Sans',sans-serif;" />
+      </div>
+      <div style="flex:1;min-width:260px;">
+        <label style="font-size:12px;color:var(--text-muted);display:block;margin-bottom:4px;">Teams Sheet CSV URL (optional)</label>
+        <input type="text" id="teams-url" placeholder="https://docs.google.com/spreadsheets/d/.../pub?gid=...&single=true&output=csv" style="width:100%;background:var(--bg);border:1px solid var(--border);color:var(--text);padding:8px 12px;border-radius:6px;font-size:13px;font-family:'DM Sans',sans-serif;" />
+      </div>
+    </div>
+    <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn-gold" onclick="connectSheets()" style="font-size:13px;padding:8px 20px;">Load Data</button>
+      <button onclick="loadDemo()" style="background:var(--surface3);border:1px solid var(--border);color:var(--text-muted);padding:8px 20px;border-radius:6px;cursor:pointer;font-size:13px;font-family:'DM Sans',sans-serif;">Load Demo Data</button>
+    </div>
+  </div>
+
+  <!-- Status -->
+  <div id="status-bar" style="display:none;">
+    <span id="status-pill" class="status-pill status-loading">Loading...</span>
+    <button class="refresh-btn" onclick="refreshData()">↻ Refresh</button>
+    <span id="last-updated" style="font-size:12px;color:var(--text-muted);"></span>
+  </div>
+
+  <!-- Players Tab -->
+  <div id="tab-players" class="tab-content active">
+    <div class="filters">
+      <input type="text" class="search-input" placeholder="Search player or village..." id="search-input" oninput="filterPlayers()" />
+      <select class="filter-select" id="filter-status" onchange="filterPlayers()">
+        <option value="">All Status</option>
+        <option value="sold">Sold</option>
+        <option value="unsold">Unsold</option>
+        <option value="available">Available</option>
+      </select>
+      <select class="filter-select" id="filter-style" onchange="filterPlayers()">
+        <option value="">All Styles</option>
+        <option value="batsman">Batsman</option>
+        <option value="bowler">Bowler</option>
+        <option value="all-rounder">All-Rounder</option>
+      </select>
+      <select class="filter-select" id="filter-team" onchange="filterPlayers()">
+        <option value="">All Teams</option>
+      </select>
+    </div>
+    <div class="stats-row" id="player-stats"></div>
+    <div id="players-container">
+      <div class="empty-state">Connect your Google Sheet above to load player data.</div>
+    </div>
+  </div>
+
+  <!-- Teams Tab -->
+  <div id="tab-teams" class="tab-content">
+    <div id="teams-container">
+      <div class="empty-state">Connect your Google Sheet above to load team data.</div>
+    </div>
+  </div>
+</main>
+
+<!-- Config Modal -->
+<div class="modal-overlay" id="config-modal">
+  <div class="modal">
+    <h2>Sheet Configuration</h2>
+    <label>Players CSV URL</label>
+    <input type="text" id="modal-players-url" placeholder="Published CSV URL for Players sheet" />
+    <label>Teams CSV URL (optional — auto-calculated if blank)</label>
+    <input type="text" id="modal-teams-url" placeholder="Published CSV URL for Teams sheet" />
+    <div class="modal-btns">
+      <button class="btn-gold" onclick="saveConfig()">Save & Reload</button>
+      <button class="btn-cancel" onclick="closeConfig()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const TEAMS_MAX_POINTS = 200000;
+const TEAMS_MAX_PLAYERS = 13;
+const MIN_BID = 2000;
+const TEAM_COUNT = 8;
+
+let allPlayers = [];
+let allTeams = [];
+let playersUrl = localStorage.getItem('bcl_players_url') || '';
+let teamsUrl = localStorage.getItem('bcl_teams_url') || '';
+
+if (playersUrl) {
+  document.getElementById('players-url').value = playersUrl;
+  document.getElementById('modal-players-url').value = playersUrl;
+}
+if (teamsUrl) {
+  document.getElementById('teams-url').value = teamsUrl;
+  document.getElementById('modal-teams-url').value = teamsUrl;
+}
+
+function switchTab(tab, btn) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  btn.classList.add('active');
+}
+
+function openConfig() {
+  document.getElementById('modal-players-url').value = playersUrl;
+  document.getElementById('modal-teams-url').value = teamsUrl;
+  document.getElementById('config-modal').classList.add('open');
+}
+function closeConfig() {
+  document.getElementById('config-modal').classList.remove('open');
+}
+function saveConfig() {
+  playersUrl = document.getElementById('modal-players-url').value.trim();
+  teamsUrl = document.getElementById('modal-teams-url').value.trim();
+  localStorage.setItem('bcl_players_url', playersUrl);
+  localStorage.setItem('bcl_teams_url', teamsUrl);
+  closeConfig();
+  if (playersUrl) loadData();
+}
+
+function saveAndLoad() {
+  const url = document.getElementById('sheet-url-input').value.trim();
+  if (!url) return alert('Please paste a URL');
+  playersUrl = url;
+  localStorage.setItem('bcl_players_url', url);
+  loadData();
+}
+
+function connectSheets() {
+  playersUrl = document.getElementById('players-url').value.trim();
+  teamsUrl = document.getElementById('teams-url').value.trim();
+  if (!playersUrl) return alert('Please enter Players CSV URL');
+  localStorage.setItem('bcl_players_url', playersUrl);
+  localStorage.setItem('bcl_teams_url', teamsUrl);
+  loadData();
+}
+
+function parseCSV(text) {
+  const lines = text.trim().split('\n');
+  if (lines.length < 2) return [];
+  const headers = parseCSVRow(lines[0]);
+  return lines.slice(1).filter(l => l.trim()).map(line => {
+    const vals = parseCSVRow(line);
+    const obj = {};
+    headers.forEach((h, i) => {
+      obj[h.trim().toLowerCase().replace(/\s+/g,'_')] = (vals[i] || '').trim();
+    });
+    return obj;
+  });
+}
+
+function parseCSVRow(line) {
+  const result = [];
+  let inQuote = false;
+  let cur = '';
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i];
+    if (c === '"' && !inQuote) { inQuote = true; continue; }
+    if (c === '"' && inQuote && line[i+1] === '"') { cur += '"'; i++; continue; }
+    if (c === '"' && inQuote) { inQuote = false; continue; }
+    if (c === ',' && !inQuote) { result.push(cur); cur = ''; continue; }
+    cur += c;
+  }
+  result.push(cur);
+  return result;
+}
+
+function normalizePlayer(row) {
+  const style = (row.style || row.player_style || row.type || row.role || '').trim();
+  const status = (row.status || '').toLowerCase().trim();
+  const soldPrice = parseInt(row.soldprice || row.sold_price || row.price || row.bid || '0') || 0;
+  const basePrice = parseInt(row.baseprice || row.base_price || row.base || '2000') || MIN_BID;
+  return {
+    name: row.name || row.player_name || 'Unknown',
+    photo: row.photo || row.image || row.photo_url || row.pic || '',
+    style: style,
+    hand: row.hand || row.batting || row.bat || '',
+    team: row.team || row.current_team || '',
+    village: row.village || row.area || row.location || row.place || '',
+    basePrice: basePrice,
+    soldPrice: soldPrice,
+    status: status || (soldPrice > 0 ? 'sold' : 'available'),
+    regid: row.regis._id || row.id || row.reg_id || ''
+  };
+}
+
+function normalizeTeam(row) {
+  return {
+    name: row.teamname || row.team_name || row.team || row.name || '',
+    totalPoints: parseInt(row.totalpoints || row.total_points || row.points || '200000') || TEAMS_MAX_POINTS,
+    spent: parseInt(row.pointsspent || row.spent || row.used || '0') || 0,
+    playerCount: parseInt(row.playercount || row.players || '0') || 0
+  };
+}
+
+async function fetchCSV(url) {
+  const corsUrl = url.includes('docs.google.com')
+    ? url.replace('/edit', '/pub').replace('/pub?', '/pub?')
+    : url;
+  const resp = await fetch(corsUrl, { cache: 'no-cache' });
+  if (!resp.ok) throw new Error('HTTP ' + resp.status);
+  return await resp.text();
+}
+
+function setStatus(msg, type) {
+  const bar = document.getElementById('status-bar');
+  const pill = document.getElementById('status-pill');
+  bar.style.display = 'flex';
+  pill.textContent = msg;
+  pill.className = 'status-pill status-' + type;
+}
+
+async function loadData() {
+  if (!playersUrl) return;
+  setStatus('Loading...', 'loading');
+  try {
+    const csvText = await fetchCSV(playersUrl);
+    const rows = parseCSV(csvText);
+    allPlayers = rows.map(normalizePlayer).filter(p => p.name && p.name !== 'Unknown');
+    
+    if (teamsUrl) {
+      try {
+        const teamCSV = await fetchCSV(teamsUrl);
+        allTeams = parseCSV(teamCSV).map(normalizeTeam).filter(t => t.name);
+      } catch(e) {
+        allTeams = [];
+      }
+    }
+    
+    if (allTeams.length === 0) {
+      allTeams = computeTeamsFromPlayers(allPlayers);
+    }
+    
+    setStatus('✓ ' + allPlayers.length + ' players loaded', 'ok');
+    document.getElementById('last-updated').textContent = 'Updated ' + new Date().toLocaleTimeString();
+    document.getElementById('setup-banner').style.display = 'none';
+    renderPlayers();
+    renderTeams();
+    populateTeamFilter();
+  } catch(e) {
+    setStatus('Error: ' + e.message, 'err');
+    console.error(e);
+  }
+}
+
+function computeTeamsFromPlayers(players) {
+  const map = {};
+  players.forEach(p => {
+    if (!p.team) return;
+    const key = p.team.trim().toLowerCase();
+    if (!map[key]) map[key] = { name: p.team, totalPoints: TEAMS_MAX_POINTS, spent: 0, playerCount: 0 };
+    if (p.status === 'sold' || p.status === 'done' || p.status === 'paid') {
+      map[key].spent += (p.soldPrice || p.basePrice || MIN_BID);
+      map[key].playerCount++;
+    }
+  });
+  const teams = Object.values(map);
+  if (teams.length === 0) {
+    for (let i = 1; i <= TEAM_COUNT; i++) {
+      teams.push({ name: 'Team ' + i, totalPoints: TEAMS_MAX_POINTS, spent: 0, playerCount: 0 });
+    }
+  }
+  return teams;
+}
+
+function refreshData() { loadData(); }
+
+function populateTeamFilter() {
+  const sel = document.getElementById('filter-team');
+  const teams = [...new Set(allPlayers.map(p => p.team).filter(Boolean))].sort();
+  sel.innerHTML = '<option value="">All Teams</option>';
+  teams.forEach(t => { sel.innerHTML += `<option value="${t.toLowerCase()}">${t}</option>`; });
+}
+
+function getStyleClass(style) {
+  const s = style.toLowerCase();
+  if (s.includes('all') || s.includes('rounder')) return 'allrounder';
+  if (s.includes('bowl')) return 'bowler';
+  return 'batsman';
+}
+
+function getHandClass(hand) {
+  const h = (hand||'').toLowerCase();
+  if (h.includes('left')) return 'left';
+  return 'right';
+}
+
+function formatPoints(n) {
+  if (!n) return '2,000';
+  return Number(n).toLocaleString('en-IN');
+}
+
+function filterPlayers() {
+  const search = document.getElementById('search-input').value.toLowerCase();
+  const status = document.getElementById('filter-status').value.toLowerCase();
+  const style = document.getElementById('filter-style').value.toLowerCase();
+  const team = document.getElementById('filter-team').value.toLowerCase();
+  
+  const filtered = allPlayers.filter(p => {
+    const matchSearch = !search || p.name.toLowerCase().includes(search) || (p.village||'').toLowerCase().includes(search);
+    const pStatus = p.status.toLowerCase();
+    const isSold = pStatus === 'sold' || pStatus === 'done' || pStatus === 'paid' || pStatus === 'i will paid';
+    const isUnsold = pStatus === 'unsold';
+    const matchStatus = !status ||
+      (status === 'sold' && isSold) ||
+      (status === 'unsold' && isUnsold) ||
+      (status === 'available' && !isSold && !isUnsold);
+    const matchStyle = !style || p.style.toLowerCase().includes(style);
+    const matchTeam = !team || (p.team||'').toLowerCase().includes(team);
+    return matchSearch && matchStatus && matchStyle && matchTeam;
+  });
+  
+  renderPlayerGrid(filtered);
+}
+
+function renderPlayers() {
+  const soldCount = allPlayers.filter(p => {
+    const s = p.status.toLowerCase();
+    return s === 'sold' || s === 'done' || s === 'paid' || s.includes('paid');
+  }).length;
+  const unsoldCount = allPlayers.filter(p => p.status.toLowerCase() === 'unsold').length;
+  const avail = allPlayers.length - soldCount - unsoldCount;
+  
+  document.getElementById('player-stats').innerHTML = `
+    <div class="stat-chip">Total: <strong>${allPlayers.length}</strong></div>
+    <div class="stat-chip">Sold: <strong style="color:var(--green-bright)">${soldCount}</strong></div>
+    <div class="stat-chip">Available: <strong style="color:var(--cyan)">${avail}</strong></div>
+    <div class="stat-chip">Unsold: <strong style="color:#e87070">${unsoldCount}</strong></div>
+  `;
+  filterPlayers();
+}
+
+function renderPlayerGrid(players) {
+  const container = document.getElementById('players-container');
+  if (players.length === 0) {
+    container.innerHTML = '<div class="empty-state">No players match the filter.</div>';
+    return;
+  }
+  const statusNorm = (s) => {
+    const sl = s.toLowerCase();
+    if (sl === 'sold' || sl === 'done' || sl === 'paid' || sl.includes('paid')) return 'sold';
+    if (sl === 'unsold') return 'unsold';
+    return 'available';
+  };
+  container.innerHTML = `<div class="player-grid">${players.map(p => {
+    const st = statusNorm(p.status);
+    const styleClass = getStyleClass(p.style);
+    const handClass = getHandClass(p.hand);
+    const initials = p.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+    const imgHtml = p.photo
+      ? `<img src="${p.photo}" alt="${p.name}" onerror="this.parentNode.innerHTML='<div class=player-img-placeholder>${initials}</div>'" />`
+      : `<div class="player-img-placeholder">${initials}</div>`;
+    const badgeClass = st === 'sold' ? 'badge-sold' : st === 'unsold' ? 'badge-unsold' : 'badge-available';
+    const badgeText = st === 'sold' ? 'SOLD' : st === 'unsold' ? 'UNSOLD' : 'AVAILABLE';
+    const priceLabel = st === 'sold' ? 'Sold for' : 'Base';
+    const priceVal = st === 'sold' ? formatPoints(p.soldPrice || p.basePrice) : formatPoints(p.basePrice);
+    const teamHtml = p.team && st === 'sold' ? `<div class="team-label" title="${p.team}">${p.team}</div>` : '';
+    return `
+      <div class="player-card ${st}">
+        <div class="player-img-wrap">
+          ${imgHtml}
+          <span class="status-badge ${badgeClass}">${badgeText}</span>
+        </div>
+        <div class="player-info">
+          <div class="player-name" title="${p.name}">${p.name}</div>
+          ${p.village ? `<div class="player-village">📍 ${p.village}</div>` : ''}
+          <div class="player-tags">
+            <span class="tag tag-${styleClass}">${p.style || 'Batsman'}</span>
+            ${p.hand ? `<span class="tag tag-${handClass}">${p.hand}</span>` : ''}
+          </div>
+        </div>
+        <div class="player-footer">
+          <div>
+            <div class="price-label">${priceLabel}</div>
+            <div class="price-val">₹${priceVal}</div>
+          </div>
+          ${teamHtml}
+        </div>
+      </div>`;
+  }).join('')}</div>`;
+}
+
+function renderTeams() {
+  const container = document.getElementById('teams-container');
+  if (allTeams.length === 0) {
+    container.innerHTML = '<div class="empty-state">No team data available.</div>';
+    return;
+  }
+  
+  const statusNorm = (s) => {
+    const sl = (s||'').toLowerCase();
+    return sl === 'sold' || sl === 'done' || sl === 'paid' || sl.includes('paid');
+  };
+  
+  container.innerHTML = `<div class="teams-grid">${allTeams.map(team => {
+    const remaining = team.totalPoints - team.spent;
+    const usedPct = Math.min(100, Math.round((team.spent / team.totalPoints) * 100));
+    const remainingSlots = TEAMS_MAX_PLAYERS - team.playerCount;
+    const teamPlayers = allPlayers.filter(p => {
+      const isSold = statusNorm(p.status);
+      return isSold && p.team && p.team.trim().toLowerCase() === team.name.trim().toLowerCase();
+    });
+    
+    const playerListHtml = teamPlayers.length > 0
+      ? teamPlayers.map(p => {
+          const initials = p.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+          const avatarHtml = p.photo
+            ? `<img src="${p.photo}" alt="" onerror="this.parentNode.innerHTML='<div class=team-player-avatar-initials>${initials}</div>'" />`
+            : `<div class="team-player-avatar-initials">${initials}</div>`;
+          return `
+            <div class="team-player-item">
+              <div class="team-player-avatar">${avatarHtml}</div>
+              <div class="team-player-name">${p.name}</div>
+              <div class="team-player-price">₹${formatPoints(p.soldPrice || p.basePrice)}</div>
+            </div>`;
+        }).join('')
+      : '<div class="team-empty">No players auctioned yet</div>';
+    
+    const pointsColor = remaining < 20000 ? 'red' : remaining < 60000 ? 'gold' : 'green';
+    
+    return `
+      <div class="team-card">
+        <div class="team-header">
+          <div class="team-name">${team.name}</div>
+          <div class="team-stats-row">
+            <div class="team-stat">
+              <div class="team-stat-val ${pointsColor}">₹${formatPoints(remaining)}</div>
+              <div class="team-stat-label">Points Left</div>
+            </div>
+            <div class="team-stat">
+              <div class="team-stat-val">${team.playerCount} / ${TEAMS_MAX_PLAYERS}</div>
+              <div class="team-stat-label">Players</div>
+            </div>
+            <div class="team-stat">
+              <div class="team-stat-val gold">${remainingSlots}</div>
+              <div class="team-stat-label">Slots Left</div>
+            </div>
+          </div>
+          <div class="points-bar-wrap">
+            <div class="points-bar" style="width:${usedPct}%"></div>
+          </div>
+          <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">${usedPct}% points used</div>
+        </div>
+        <div class="team-players">
+          <div class="team-players-title">Squad</div>
+          <div class="team-player-list">${playerListHtml}</div>
+        </div>
+      </div>`;
+  }).join('')}</div>`;
+}
+
+function loadDemo() {
+  allPlayers = [
+    { name: 'Steefan', photo: '', style: 'All-Rounder', hand: 'Right', team: 'Tiger Boys', village: 'Vengaipuram', basePrice: 2000, soldPrice: 5000, status: 'sold' },
+    { name: 'AB De Soori', photo: '', style: 'All-Rounder', hand: 'Right', team: 'Koraiyar Brothers', village: 'Thannerkunnam', basePrice: 2000, soldPrice: 8000, status: 'sold' },
+    { name: 'Murali', photo: '', style: 'All-Rounder', hand: 'Right', team: 'KORAIYAR', village: 'Ayyampettai', basePrice: 2000, soldPrice: 6000, status: 'sold' },
+    { name: 'Sirajudeen', photo: '', style: 'All-Rounder', hand: 'Right', team: 'Lakshmangudi friends', village: 'Lakshmangudi', basePrice: 2000, soldPrice: 7000, status: 'sold' },
+    { name: 'GaneshKumar', photo: '', style: 'All-Rounder', hand: 'Right', team: 'Airlines', village: 'Kottagacheri', basePrice: 2000, soldPrice: 4000, status: 'sold' },
+    { name: 'Madhan', photo: '', style: 'All-Rounder', hand: 'Right', team: 'Vcr riders', village: 'Vanchiyur', basePrice: 2000, soldPrice: 3000, status: 'sold' },
+    { name: 'Bharani', photo: '', style: 'All-Rounder', hand: 'Right', team: 'Tkm boys', village: 'Thanneerkunnam', basePrice: 2000, soldPrice: 5500, status: 'sold' },
+    { name: 'Ragul A', photo: '', style: 'All-Rounder', hand: 'Right', team: 'KCC KAMBANGUDI', village: 'Kambangudi', basePrice: 2000, soldPrice: 9000, status: 'sold' },
+    { name: 'Dhiva', photo: '', style: 'Batsman', hand: 'Left', team: 'RFC', village: 'thanneerkunnam', basePrice: 2000, soldPrice: 4500, status: 'sold' },
+    { name: 'Fido', photo: '', style: 'Batsman', hand: 'Right', team: 'Vcr', village: 'Vanjuyr', basePrice: 2000, soldPrice: 2000, status: 'unsold' },
+    { name: 'Akash', photo: '', style: 'Batsman', hand: 'Right', team: '', village: 'Mudhalsethi', basePrice: 2000, soldPrice: 3500, status: 'sold' },
+    { name: 'Muthukumaran', photo: '', style: 'All-Rounder', hand: 'Right', team: 'Lkd koraiyar', village: 'Koothanallur', basePrice: 2000, soldPrice: 6000, status: 'sold' },
+    { name: 'Veeramani G', photo: '', style: 'Batsman', hand: 'Left', team: 'Storm Boys', village: 'Karuvakulam', basePrice: 2000, soldPrice: 7000, status: 'sold' },
+    { name: 'Mani', photo: '', style: 'All-Rounder', hand: 'Right', team: 'Lkd', village: 'Koothanallur', basePrice: 2000, soldPrice: 4000, status: 'sold' },
+    { name: 'Naganathan Balusamy', photo: '', style: 'All-Rounder', hand: 'Right', team: 'Airlines', village: 'Pamani', basePrice: 2000, soldPrice: 5000, status: 'sold' },
+    { name: 'Parth Sanghavi', photo: '', style: 'Batsman', hand: 'Right', team: '', village: '', basePrice: 2000, soldPrice: 0, status: 'available' },
+  ];
+  allTeams = computeTeamsFromPlayers(allPlayers);
+  document.getElementById('setup-banner').style.display = 'none';
+  setStatus('✓ Demo: ' + allPlayers.length + ' players loaded', 'ok');
+  document.getElementById('last-updated').textContent = 'Demo data';
+  renderPlayers();
+  renderTeams();
+  populateTeamFilter();
+}
+
+if (playersUrl) { loadData(); }
+
+setInterval(() => { if (playersUrl) loadData(); }, 60000);
+</script>
+</body>
+</html>
